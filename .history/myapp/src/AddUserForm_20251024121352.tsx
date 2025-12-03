@@ -1,0 +1,36 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import axios from "axios";
+
+export default function AddUserForm() {
+  // Funksiya: serverə POST edir
+  const addUser = async (newUser: { id: number; name: string }) => {
+    const res = await axios.post(
+      "https://jsonplaceholder.typicode.com/users",
+      newUser
+    );
+    return res.data;
+  };
+
+  const queryClient = useQueryClient();
+
+  const mutation = useMutation({
+    mutationFn: addUser,
+    onSuccess: (data) => {
+      console.log("Yeni istifadəçi:", data.name);
+      // Buttona basdıqdan sonra UserList-i yenilə
+      queryClient.invalidateQueries({
+        queryKey: ["users"],
+      });
+    },
+  });
+
+  return (
+    <div>
+      <button onClick={() => mutation.mutate({ id: 1, name: "Murad" })}>
+        Add User
+      </button>
+
+      
+    </div>
+  );
+}
